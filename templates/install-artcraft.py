@@ -19,7 +19,7 @@ APPS = (
     "photocraft", "vectorcraft", "filmcraft", "lightcraft", "pdfcraft",
     "effectcraft", "designcraft", "figcraft", "wordcraft", "soundcraft",
     "deckcraft", "cadcraft", "gridcraft", "texturecraft", "craft-anything", "solidcraft",
-    "materialcraft",
+    "materialcraft", "anicraft",
 )
 # Trusted upstream owner per application. SolidCraft is a community-maintained
 # member of the official suite catalog and is the only non-storytold owner.

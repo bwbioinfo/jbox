@@ -118,6 +118,13 @@
       "url": "https://github.com/storytold/materialcraft/releases/download/v0.4.1/materialcraft-0.4.1-linux-x86_64.tar.gz",
       "sha256": "43115f8d3e2fee8f9f29bc07b03c984c2e8f6d04e0e1959439d73ec5cdf6830e",
       "binary": "materialcraft-0.4.1-linux-x86_64/bin/materialcraft-cli"
+    },
+    {
+      "app": "anicraft",
+      "version": "0.2.1",
+      "url": "https://github.com/storytold/anicraft/releases/download/v0.2.1/anicraft-0.2.1-linux-x86_64.tar.gz",
+      "sha256": "a3a8795bd6aea4b4bc5ca0f26c226a072330d38fe93f4edf5526360ebf7156fd",
+      "binary": "anicraft-0.2.1-linux-x86_64/bin/anicraft-cli"
     }
   ]
 }

@@ -94,11 +94,11 @@ class ArtcraftInstallerTests(unittest.TestCase):
 
     def test_bundled_manifest_pins_all_official_releases(self):
         releases = INSTALLER.load_releases(ROOT / "templates/artcraft-releases.json")
-        self.assertEqual(len(releases), 17)
+        self.assertEqual(len(releases), 18)
         self.assertEqual({release["app"] for release in releases}, set(INSTALLER.APPS))
 
-    def test_new_hyphenated_and_texture_apps_install_with_resources(self):
-        for app in ("craft-anything", "texturecraft"):
+    def test_additional_apps_install_with_resources(self):
+        for app in ("craft-anything", "texturecraft", "anicraft"):
             with self.subTest(app=app):
                 self.setUp()
                 self.select_app(app)

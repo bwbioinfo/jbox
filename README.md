@@ -134,7 +134,7 @@ just the Jcode runtime. No `--tool` arguments are needed for:
 | Git and connectivity | Git, GitHub CLI (`gh`) 2.105.0, OpenSSH client/server, curl, CA certificates |
 | Archives | tar, gzip, xz, zip, unzip |
 | Publishing | Quarto 1.11.9 with its bundled Pandoc and rendering resources |
-| Creative automation | 17 ArtCraft headless CLIs, Fontconfig, DejaVu and Liberation fonts |
+| Creative automation | 18 ArtCraft headless CLIs, Fontconfig, DejaVu and Liberation fonts |
 | Agent workflow | Jcode, Beads (`bd`) 1.3.4, guest-local Beads hydration and safe Git hook |
 
 The [default tooling](docs/default-tools.md) was checked against upstream sources

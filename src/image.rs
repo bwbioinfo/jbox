@@ -1401,6 +1401,7 @@ mod tests {
             "craft-anything",
             "solidcraft",
             "materialcraft",
+            "anicraft",
         ];
         expected.sort();
         assert_eq!(apps, expected);
