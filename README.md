@@ -122,25 +122,25 @@ just the Jcode runtime. No `--tool` arguments are needed for:
 
 | Area | Included tools |
 | --- | --- |
-| Rust | Rust 1.99.1, Cargo, rustup, rustfmt, Clippy, rust-analyzer |
+| Rust | Rust 1.100.1, Cargo, rustup, rustfmt, Clippy, rust-analyzer |
 | Native builds | GCC/G++, Make (`build-essential`), CMake, Ninja, pkg-config, OpenSSL development headers |
-| Python | Python 3.15.1, pip 26.2.2, venv, development headers, uv/uvx 0.13.5 |
-| JavaScript | Node.js 26.12.1 (Current), npm/npx 11.21.1, pnpm/pnpx 12.15.0 |
-| Frontend | TypeScript 7.0.2 (`tsc`), Vite 8.3.5, ESLint 10.13.0, React and React DOM 19.3.1, Playwright Test 1.64.1 with Chromium, Firefox and WebKit |
+| Python | Python 3.15.2, pip 26.2.2, venv, development headers, uv/uvx 0.13.9 |
+| JavaScript | Node.js 26.13.1 (LTS), npm/npx 12.2.3, pnpm/pnpx 12.21.0 |
+| Frontend | TypeScript 7.0.2 (`tsc`), Vite 8.3.8, ESLint 10.15.0, React and React DOM 19.3.1, Playwright Test 1.65.1 with Chromium, Firefox and WebKit |
 | GPU diagnostics and builds | `lspci`, `clinfo`, `vulkaninfo`, `glslangValidator`, Vulkan and OpenCL development headers/loaders, Mesa Vulkan drivers |
-| CUDA development | CUDA 13.3 compiler (`nvcc`) and runtime development files, installed from NVIDIA's Debian repository |
+| CUDA development | CUDA 13.5 compiler (`nvcc`) and runtime development files, installed from NVIDIA's Debian repository |
 | Shell and inspection | Bash, ripgrep (`rg`), jq, file, less, procps, ShellCheck |
-| Data and transfers | sqlite3, rsync, rclone 1.75.2 |
-| Git and connectivity | Git, GitHub CLI (`gh`), OpenSSH client/server, curl, CA certificates |
+| Data and transfers | sqlite3, rsync, rclone 1.76.0 |
+| Git and connectivity | Git, GitHub CLI (`gh`) 2.105.0, OpenSSH client/server, curl, CA certificates |
 | Archives | tar, gzip, xz, zip, unzip |
-| Publishing | Quarto 1.10.19 with its bundled Pandoc and rendering resources |
-| Creative automation | All 16 ArtCraft headless CLIs, Fontconfig, DejaVu and Liberation fonts |
-| Agent workflow | Jcode, Beads (`bd`) 1.3.2, guest-local Beads hydration and safe Git hook |
+| Publishing | Quarto 1.11.9 with its bundled Pandoc and rendering resources |
+| Creative automation | 17 ArtCraft headless CLIs, Fontconfig, DejaVu and Liberation fonts |
+| Agent workflow | Jcode, Beads (`bd`) 1.3.4, guest-local Beads hydration and safe Git hook |
 
-The Rust, Python and Node versions were checked against official releases on
-**October 24, 2026**. CUDA compiler packages were checked on October 27, 2026.
-Their selected versions are recorded in `templates/base.Dockerfile`. They are not
-silently upgraded during guest startup. Updating a bundled Dockerfile, installer,
+The [default tooling](docs/default-tools.md) was checked against upstream sources
+on **November 18, 2026**. The selected versions are recorded in
+`templates/base.Dockerfile` and the [ArtCraft manifest](templates/artcraft-releases.json).
+They are not silently upgraded during guest startup. Updating a bundled Dockerfile, installer,
 or ArtCraft release pin invalidates the base and dependent project image caches.
 The local Jcode launcher and executable contents are also part of the cache key,
 so a Jcode upgrade or rebuild selects a new base and dependent project image.
@@ -186,7 +186,7 @@ the dependencies in its `package.json` using its lockfile, for example `npm ci`
 or `pnpm install --frozen-lockfile`. This also installs any other application
 packages and project-specific plugins, rather than guessing them in the image.
 The baked Playwright browsers are shared at `/opt/ms-playwright` for both Docker
-and SSH sessions. They match Playwright 1.64.1; another project version can need
+and SSH sessions. They match Playwright 1.65.1; another project version can need
 different browser revisions. For that project, use a writable cache and install
 the matching browsers, for example:
 

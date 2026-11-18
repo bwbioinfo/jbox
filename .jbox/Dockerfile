@@ -1,8 +1,7 @@
 ARG JBOX_BASE_IMAGE
 FROM ${JBOX_BASE_IMAGE}
 
-# The default image supplies Rust/Cargo/rustfmt/Clippy, native build tools,
-# Python/pip/venv/uv, Node/npm/pnpm, ripgrep, jq, sqlite3, rsync, ShellCheck,
-# rclone, Quarto and all 16 ArtCraft CLIs.
-# rust-toolchain.toml still selects this repository's pinned compiler through
-# rustup. Add only project-specific packages or build steps here.
+# This project uses the toolchain baked into templates/base.Dockerfile.
+# Keep rust-toolchain.toml and CI aligned with the base Rust release so a new
+# guest can run Cargo without downloading a second compiler. Add only
+# project-specific packages or build steps here; shared pins live in the base.

@@ -1,6 +1,6 @@
 # ArtCraft headless tools in Jbox
 
-The default x86_64 Debian guest includes all 16 ArtCraft command-line tools.
+The default x86_64 Debian guest includes 17 ArtCraft command-line tools.
 The suite was reviewed against the official [ArtCraft apps](https://getartcraft.com/apps)
 and [storytold repositories](https://github.com/storytold) on 2026-12-01.
 GitHub release tags, not the website's occasionally older download labels, are
@@ -24,6 +24,7 @@ the source of the pinned versions below.
 | `texturecraft-cli` | 0.6.1 | Texture projects, mesh inspection and headless texture commands |
 | `craft-anything-cli` | 0.6.1 | Artifact analysis, project tools and MCP server |
 | `solidcraft-cli` | 0.53.0 | Solid modelling and solving (community-maintained) |
+| `materialcraft-cli` | 0.4.1 | Procedural PBR graph authoring, CPU rendering and map export |
 
 ## Installation and dependencies
 
@@ -129,6 +130,18 @@ this program" otherwise. The installer therefore keeps that one main executable,
 marks it executable and requires it. The deprecated `solvecraft-cli` alias is no
 longer shipped. A clean Docker build and fresh Kata guest remain host-side
 acceptance steps.
+
+## Release refresh on 2026-11-18
+
+Updated the 16 existing Linux x86_64 archives and added the newly published
+[MaterialCraft 0.4.1](https://github.com/storytold/materialcraft/releases/tag/v0.4.1).
+The downloaded archives matched their upstream release digests, and the production
+installer safely extracted and started each CLI in a disposable directory as
+the unprivileged Debian guest user. PdfCraft also found its bundled OCR models.
+MaterialCraft created and cooked a PBR `.sbs` package, rendered a CPU preview,
+and exported six PNG maps.
+This verifies startup and resource discovery, not the full Docker/Kata build or
+every application workflow.
 
 ## Release refresh on 2026-11-02
 

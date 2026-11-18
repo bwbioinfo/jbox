@@ -1,4 +1,6 @@
-# Default-tool review on 2026-12-01
+# Default-tool review
+
+## 2026-12-01 review
 
 This review rechecked every non-ArtCraft pin in `templates/base.Dockerfile`
 against stable upstream releases. Rust, Node and Python stay on Debian
@@ -23,12 +25,39 @@ even though npm 12 is published.
 | Beads | 1.3.2 | 1.3.4 | [Releases](https://github.com/gastownhall/beads/releases/tag/v1.3.4), SHA-256 `175c26904bde3ff9168d2282ff6b56f17b17f60c22fa5acb3dacc9fb3465303a` from upstream `checksums.txt` |
 | Quarto | 1.10.19 | 1.11.9 | [Releases](https://github.com/quarto-dev/quarto-cli/releases/tag/v1.11.9), SHA-256 `9d037baa3b38ffac7217edca1d2e53760b0fab4d5749220740a32056e03a1530` from upstream `quarto-1.11.9-checksums.txt` |
 
-The repository's own `rust-toolchain.toml` compiler pin is unchanged.
+The repository's `rust-toolchain.toml` and CI now follow the 1.100.1 base compiler.
 Docker is unavailable in the guest, so image build and fresh Kata startup
 with these pins still need host-side acceptance. New defaults apply only
 after rebuilding Jbox and starting a fresh session.
 
-# Default-tool review on 2026-10-24
+## 2026-11-18 refresh
+
+The default guest stays on Debian Bookworm. Jbox's project Dockerfile inherits
+the default, and the base Rust compiler, `rust-toolchain.toml`, and CI use the
+same release so new guests do not have to download a second compiler.
+
+| Tool | Guest pin | Upstream source |
+| --- | --- | --- |
+| Rust | 1.100.0 | [Rust release](https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/) |
+| Node.js | 26.13.1 LTS | [Node.js releases](https://nodejs.org/dist/index.json) |
+| Python | 3.15.2 (bundled pip 26.2.2) | [Official Bookworm image](https://github.com/docker-library/official-images/blob/master/library/python) |
+| npm / pnpm | 12.2.3 / 12.21.0 | [npm registry](https://registry.npmjs.org/npm/12.2.3), [pnpm releases](https://github.com/pnpm/pnpm/releases/tag/v12.21.0) |
+| Frontend | Vite 8.3.8, ESLint 10.15.0, Playwright Test 1.65.1 | [Vite](https://github.com/vitejs/vite/releases/tag/v8.3.8), [ESLint](https://registry.npmjs.org/eslint/10.15.0), [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.65.1) |
+| uv / rclone | 0.13.9 / 1.76.0 | [uv](https://github.com/astral-sh/uv/releases/tag/0.13.9), [rclone](https://github.com/rclone/rclone/releases/tag/v1.76.0) |
+| Beads / Quarto / GitHub CLI | 1.3.4 / 1.11.9 / 2.105.0 | [Beads](https://github.com/gastownhall/beads/releases/tag/v1.3.4), [Quarto](https://github.com/quarto-dev/quarto-cli/releases/tag/v1.11.9), [GitHub CLI](https://github.com/cli/cli/releases/tag/v2.105.0) |
+| CUDA compiler / nvcc | 13.5.0 / 13.5.37 | [NVIDIA Debian 12 package index](https://developer.download.nvidia.com/compute/cuda/repos/debian12/x86_64/) |
+
+TypeScript 7.0.2 and React/React DOM 19.3.1 were already current on npm's
+`latest` channel. Node 27 is alpha and is not used. npm 12 supports Node 26;
+only pnpm's lifecycle scripts are approved by the install command. GitHub CLI
+now uses the checksummed upstream Debian release package because its APT index
+only offered the current version. Native Debian packages retain distro security
+updates. Jcode remains host-selected, and the CUDA install does not add a driver.
+
+The [ArtCraft review](artcraft.md) covers the updated suite. A fresh Docker
+build and Kata launch are still required to verify the complete image on a host.
+
+## 2026-10-24 review (historical)
 
 This review covers the non-ArtCraft defaults in `templates/base.Dockerfile`.
 The [ArtCraft review](artcraft.md) records the creative suite separately.

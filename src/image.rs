@@ -978,8 +978,9 @@ mod tests {
 
     #[test]
     fn base_image_configures_github_cli_for_https_credentials() {
-        assert!(BASE_DOCKERFILE.contains("githubcli-archive-keyring.gpg"));
-        assert!(BASE_DOCKERFILE.contains("install -y --no-install-recommends gh"));
+        assert!(BASE_DOCKERFILE.contains("v2.105.0/gh_2.105.0_linux_amd64.deb"));
+        assert!(BASE_DOCKERFILE.contains("1dac939af3e84fb3861927c984b357531341be9403b889e4aa86e8822145a09d  /tmp/gh.deb' | sha256sum -c -"));
+        assert!(BASE_DOCKERFILE.contains("&& dpkg -i /tmp/gh.deb"));
         assert!(JBOX_ENTRYPOINT.contains("JBOX_GITHUB_CLI_CREDENTIALS"));
         assert!(JBOX_ENTRYPOINT.contains("gh auth setup-git"));
         assert!(JBOX_ENTRYPOINT.contains("timeout 15 gh auth setup-git </dev/null"));
@@ -1006,6 +1007,15 @@ mod tests {
     }
 
     #[test]
+    fn project_rust_pin_matches_the_preinstalled_compiler_and_ci() {
+        let project: toml::Table = toml::from_str(include_str!("../rust-toolchain.toml")).unwrap();
+        let version = project["toolchain"]["channel"].as_str().unwrap();
+        let ci = include_str!("../.github/workflows/rust-quality.yml");
+        assert!(BASE_DOCKERFILE.contains(&format!("FROM rust:{version}-slim-bookworm AS rust")));
+        assert!(ci.contains(&format!("uses: dtolnay/rust-toolchain@{version}\n")));
+    }
+
+    #[test]
     fn base_image_installs_package_managers_and_transfer_tools() {
         for expected in [
             "FROM ghcr.io/astral-sh/uv:0.13.10 AS uv",
@@ -1019,7 +1029,7 @@ mod tests {
             "        shellcheck \\",
             "        sqlite3 \\",
             "uv --version; uvx --version; pnpm --version",
-            "rclone version; bd version; test -w",
+            "rclone version; gh --version; bd version; test -w",
             "sqlite3 :memory: \"SELECT 1;\"; rsync --version; shellcheck --version; rclone version",
             "PNPM_HOME=/home/jbox/.local/bin",
             "test -w \"$PNPM_HOME\"",
@@ -1390,6 +1400,7 @@ mod tests {
             "texturecraft",
             "craft-anything",
             "solidcraft",
+            "materialcraft",
         ];
         expected.sort();
         assert_eq!(apps, expected);

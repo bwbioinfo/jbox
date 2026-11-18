@@ -1,4 +1,4 @@
-# Reviewed stable upstream releases as of 2026-10-24. Keep Debian suites aligned.
+# Reviewed stable upstream releases as of 2026-12-01. Keep Debian suites aligned.
 # Pin versions so a Jbox upgrade invalidates the content-addressed image cache.
 FROM rust:1.100.1-slim-bookworm AS rust
 RUN rustup component add rustfmt clippy rust-analyzer
@@ -104,13 +104,12 @@ RUN for tool in cargo rustc rustdoc rustup rustfmt cargo-fmt cargo-clippy clippy
         chmod 0755 "/usr/local/bin/$tool"; \
     done
 
-RUN mkdir -p -m 0755 /etc/apt/keyrings \
-    && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
-    && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
-    && echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main' > /etc/apt/sources.list.d/github-cli.list \
-    && apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends gh \
-    && rm -rf /var/lib/apt/lists/*
+# The GitHub CLI APT index only retains the current version. Use the pinned
+# upstream release package so this Dockerfile can be rebuilt after an update.
+RUN curl -fsSL --retry 3 https://github.com/cli/cli/releases/download/v2.105.0/gh_2.105.0_linux_amd64.deb -o /tmp/gh.deb \
+    && echo '1dac939af3e84fb3861927c984b357531341be9403b889e4aa86e8822145a09d  /tmp/gh.deb' | sha256sum -c - \
+    && dpkg -i /tmp/gh.deb \
+    && rm -f /tmp/gh.deb
 # Pin Beads instead of executing a floating installer with source-build fallbacks.
 # Preserve upstream license and release notes alongside the verified binary.
 RUN curl -fsSL --retry 3 https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_linux_amd64.tar.gz -o /tmp/beads.tar.gz \
@@ -121,7 +120,7 @@ RUN curl -fsSL --retry 3 https://github.com/gastownhall/beads/releases/download/
     && rm -f /tmp/beads.tar.gz \
     && bd version
 
-# Official Linux x86_64 release, reviewed 2026-10-24. Keep the complete bundle
+# Official Linux x86_64 release. Keep the complete bundle
 # together so Quarto can discover its bundled Pandoc, Deno, and resources.
 RUN curl -fsSL --retry 3 https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.tar.gz -o /tmp/quarto.tar.gz \
     && echo '9d037baa3b38ffac7217edca1d2e53760b0fab4d5749220740a32056e03a1530  /tmp/quarto.tar.gz' | sha256sum -c - \
@@ -160,7 +159,7 @@ RUN chmod 0755 /usr/local/bin/jcode /usr/local/bin/jcode-linux-x86_64.bin /usr/l
 
 # Fail image builds early if the non-root guest cannot use the toolchains.
 RUN su -s /bin/sh jbox -c 'set -eu; jbox-toolchain-init; rustc --version; cargo --version; cargo fmt --version; cargo clippy --version; rust-analyzer --version; python --version; python -m pip --version; python -c "import ssl, sqlite3, venv"; node --version; npm --version; npx --version; rg --version; jq --version; cmake --version; ninja --version; test -w "$RUSTUP_HOME"; test -w "$CARGO_HOME"; test -w "$NPM_CONFIG_PREFIX"'
-RUN su -s /bin/sh jbox -c 'set -eu; uv --version; uvx --version; pnpm --version; sqlite3 :memory: "SELECT 1;"; rsync --version; shellcheck --version; rclone version; bd version; test -w "$PNPM_HOME"'
+RUN su -s /bin/sh jbox -c 'set -eu; uv --version; uvx --version; pnpm --version; sqlite3 :memory: "SELECT 1;"; rsync --version; shellcheck --version; rclone version; gh --version; bd version; test -w "$PNPM_HOME"'
 RUN su -s /bin/sh jbox -c 'set -eu; tsc --version; vite --version; eslint --version; playwright --version; node -e "const p = require(\"/usr/local/lib/node_modules/@playwright/test\"); for (const b of [p.chromium, p.firefox, p.webkit]) require(\"fs\").accessSync(b.executablePath(), require(\"fs\").constants.X_OK); require(\"/usr/local/lib/node_modules/react\"); require(\"/usr/local/lib/node_modules/react-dom\");"'
 # No GPU is exposed by default. Check the discovery tools and shader compiler
 # without asserting that a physical device or OpenCL implementation exists.

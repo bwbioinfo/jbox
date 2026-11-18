@@ -92,9 +92,9 @@ class ArtcraftInstallerTests(unittest.TestCase):
             f"{top}/share/doc/pdfcraft/MODELS-LICENSE": b"CC-BY-SA-4.0",
         }
 
-    def test_bundled_manifest_pins_all_sixteen_official_releases(self):
+    def test_bundled_manifest_pins_all_official_releases(self):
         releases = INSTALLER.load_releases(ROOT / "templates/artcraft-releases.json")
-        self.assertEqual(len(releases), 16)
+        self.assertEqual(len(releases), 17)
         self.assertEqual({release["app"] for release in releases}, set(INSTALLER.APPS))
 
     def test_new_hyphenated_and_texture_apps_install_with_resources(self):
@@ -375,7 +375,7 @@ class ArtcraftInstallerTests(unittest.TestCase):
                 with patch.object(INSTALLER, "install_release") as install:
                     with patch.object(INSTALLER.shutil, "copyfile") as copy:
                         INSTALLER.main()
-        self.assertEqual(verify.call_count, 16)
+        self.assertEqual(verify.call_count, len(releases))
         install.assert_not_called()
         copy.assert_not_called()
         self.assertFalse((self.prefix / "releases.json").exists())
@@ -395,7 +395,7 @@ class ArtcraftInstallerTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "does not match manifest"):
                     INSTALLER.main()
 
-    def test_verify_only_cli_checks_all_sixteen_installed_tools(self):
+    def test_verify_only_cli_checks_all_installed_tools(self):
         releases = INSTALLER.load_releases(ROOT / "templates/artcraft-releases.json")
         self.bin_dir.mkdir()
         for release in releases:
@@ -420,7 +420,7 @@ class ArtcraftInstallerTests(unittest.TestCase):
                   for path in self.prefix.rglob("*") if path.is_file()}
         result = subprocess.run(command, capture_output=True, text=True, timeout=10, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Verified all 16 ArtCraft CLIs", result.stdout)
+        self.assertIn(f"Verified all {len(releases)} ArtCraft CLIs", result.stdout)
         after = {path: (path.stat().st_mode, path.stat().st_mtime_ns, path.read_bytes())
                  for path in self.prefix.rglob("*") if path.is_file()}
         self.assertEqual(before, after)
