@@ -385,16 +385,20 @@ skill = "scanpy"
 Skill snapshots are session-scoped. They never modify the host checkout or
 host credentials. Provider and model selection is inherited from the local host
 Jcode client when omitted. Project settings can override this in a
-session-scoped guest Jcode configuration. The generated template pins OpenAI
-`gpt-6.1-sol`, medium reasoning effort, and fast mode off.
+session-scoped guest Jcode configuration. The generated template selects the
+Claude subscription route (`claude`) with Claude Opus 5.5 (`claude-opus-5-5`).
+The guest still needs usable Claude OAuth credentials and allowance. This
+setting does not implement automatic provider fallback.
 
 ### Managed Jbox prompt and project instructions
 
 New configurations separate the managed `[jcode.agent.jbox]` prompt from
 project-owned `[jcode.agent.project]` guidance. Jbox supplies the managed prompt
 from `templates/jbox-prompt.md`, shared by initialization and updates. Its model
-routing policy uses North Mini Code/Qwen for routine work, Sol Medium/High for
-premium work, and quota-aware Sonnet/Opus specialists.
+routing policy uses Opus 5.5 as the lead session's daily driver, with Sonnet 5.5
+for bounded implementation and Haiku 5.5 for lightweight, verifiable delegated
+work. Use Opus for difficult delegated work, and use authorized fallback routes
+only when appropriate. The `jcode-jbox` skill covers model selection and delegation.
 
 The managed prompt prominently reminds agents that a project can span multiple
 repositories. Agents must identify the primary workspace and additional
@@ -452,15 +456,15 @@ sessions, not existing running guests.
 
 ```toml
 [jcode]
-default_provider = "openai"
-default_model = "gpt-6.1-sol"
-openai_reasoning_effort = "medium"
-openai_service_tier = "off" # Equivalent to Jcode's `/fast default off`.
+default_provider = "claude"
+default_model = "claude-opus-5-5"
 ```
 
 Remove any of these keys to inherit that individual value from the host Jcode
 client. The generated guest `config.toml` is session-scoped and contains no
-credentials.
+credentials. `jbox init --update` does not change an existing project's provider.
+To migrate an existing project, set both keys above in its `.jbox.toml` and
+start a fresh session. OpenAI-specific settings are not needed for Claude.
 
 `jbox .` creates a session on first use, prints each worktree branch and base
 commit, starts the guest, and opens the local jcode TUI. On subsequent launches
@@ -856,10 +860,8 @@ lan = false
 [jcode]
 persistent_credentials = true
 # Omit an individual key to inherit that setting from the host Jcode client.
-default_provider = "openai"
-default_model = "gpt-6.1-sol"
-openai_reasoning_effort = "medium"
-openai_service_tier = "off"
+default_provider = "claude"
+default_model = "claude-opus-5-5"
 
 [git]
 network = true

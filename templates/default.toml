@@ -29,10 +29,8 @@ lan = false
 persistent_credentials = true
 # Startup overrides. --update changes recognized model versions only, not
 # provider, effort, service tier, credentials, or intentional inheritance.
-default_provider = "openai"
-default_model = "gpt-6.1-sol"
-openai_reasoning_effort = "medium"
-openai_service_tier = "off"
+default_provider = "claude"
+default_model = "claude-opus-5-5"
 
 # Managed default sources are merged by --update. Project sources and explicit
 # pins, private-source declarations, selectors and hidden-directory policy stay yours.

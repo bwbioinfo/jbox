@@ -5209,13 +5209,22 @@ merge = "user-confirmed"
 
         assert!(temp.path().join(".jbox.toml").is_file());
         let (config, _) = Config::load(temp.path()).unwrap();
-        assert_eq!(config.jcode.default_provider.as_deref(), Some("openai"));
-        assert_eq!(config.jcode.default_model.as_deref(), Some("gpt-6.1-sol"));
+        assert_eq!(config.jcode.default_provider.as_deref(), Some("claude"));
         assert_eq!(
-            config.jcode.openai_reasoning_effort.as_deref(),
-            Some("medium")
+            config.jcode.default_model.as_deref(),
+            Some("claude-opus-5-5")
         );
-        assert_eq!(config.jcode.openai_service_tier.as_deref(), Some("off"));
+        assert!(config.jcode.openai_reasoning_effort.is_none());
+        assert!(config.jcode.openai_service_tier.is_none());
+        let guest_config: toml::Table = guest_jcode_config(&config.jcode).parse().unwrap();
+        assert_eq!(
+            guest_config["provider"]["default_provider"].as_str(),
+            Some("claude")
+        );
+        assert_eq!(
+            guest_config["provider"]["default_model"].as_str(),
+            Some("claude-opus-5-5")
+        );
         assert_eq!(config.jcode.skills.len(), 1);
         assert_eq!(config.jcode.skills[0].repository, "bwbioinfo/skills");
         assert_eq!(config.jcode.skills[0].skill, None);

@@ -116,9 +116,10 @@ fn refresh_changes_only_managed_values_and_is_idempotent() {
 fn templates_and_runtime_prompt_stay_in_sync() {
     let generated = default_config().unwrap();
     let config = Config::from_toml(&generated).unwrap();
+    assert_eq!(config.jcode.default_provider.as_deref(), Some("claude"));
     assert_eq!(
         config.jcode.default_model.as_deref(),
-        current_model(Some("openai"), "gpt-6-sol")
+        current_model(Some("claude"), "claude-opus-4-6")
     );
     assert!(config.jcode.skills[0].managed);
     assert!(config.jcode.agent.instructions.is_none());
