@@ -584,7 +584,7 @@ mod tests {
         let su = bin.join("su");
         let bd = bin.join("bd");
         fs::write(&su, "#!/bin/sh\nshift 4\nexec sh -c \"$1\"\n").unwrap();
-        fs::write(&bd, "#!/bin/sh\ncase \"$1\" in\n config) echo test;;\n import) :;;\n export) if [ \"$MOCK_TIMEOUT\" = 1 ]; then sleep 5; else exit 9; fi;;\nesac\n").unwrap();
+        fs::write(&bd, "#!/bin/sh\ncase \"$1\" in\n config) echo test;;\n import) :;;\n export) if [ \"$MOCK_TIMEOUT\" = 1 ]; then sleep 60; else exit 9; fi;;\nesac\n").unwrap();
         for executable in [&su, &bd] {
             fs::set_permissions(executable, fs::Permissions::from_mode(0o700)).unwrap();
         }
@@ -600,7 +600,11 @@ mod tests {
                 .args(["-c", &JBOX_ENTRYPOINT[start..end]])
                 .env("workspace", &workspace)
                 .env("prefix", "test")
-                .env("beads_timeout", "1")
+                // Only the timeout case uses a short budget, and its mock
+                // export sleeps far past it. The failure case must not race
+                // the budget, because the multi-phase script can exceed 1s
+                // when the parallel suite loads the machine.
+                .env("beads_timeout", if timeout { "3" } else { "120" })
                 .env("MOCK_TIMEOUT", if timeout { "1" } else { "0" })
                 .env(
                     "PATH",
@@ -608,8 +612,12 @@ mod tests {
                 )
                 .output()
                 .unwrap();
-            assert_eq!(output.status.code(), Some(if timeout { 124 } else { 9 }));
             let log = String::from_utf8_lossy(&output.stderr);
+            assert_eq!(
+                output.status.code(),
+                Some(if timeout { 124 } else { 9 }),
+                "{log}"
+            );
             assert!(log.contains("phase=export START"), "{log}");
             assert!(log.contains("phase=export FAIL"), "{log}");
             assert!(
