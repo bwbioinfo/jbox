@@ -1,24 +1,24 @@
 # Reviewed stable upstream releases as of 2026-10-24. Keep Debian suites aligned.
 # Pin versions so a Jbox upgrade invalidates the content-addressed image cache.
-FROM rust:1.99.1-slim-bookworm AS rust
+FROM rust:1.100.1-slim-bookworm AS rust
 RUN rustup component add rustfmt clippy rust-analyzer
 
-FROM node:26.12.1-bookworm-slim AS node
+FROM node:26.14.0-bookworm-slim AS node
 # Approve only pnpm's lifecycle scripts, which install its native binary.
-RUN npm install --global --prefix /usr/local npm@11.21.1 pnpm@12.15.0 --allow-scripts=pnpm --no-audit --no-fund \
+RUN npm install --global --prefix /usr/local npm@11.21.3 pnpm@12.25.1 --allow-scripts=pnpm --no-audit --no-fund \
     && npm --version && pnpm --version \
     && npm cache clean --force
 # Frontend CLIs are convenience defaults. Applications still install their own
 # dependencies and lockfile-selected versions locally.
 RUN npm install --global --prefix /usr/local --ignore-scripts --no-audit --no-fund \
-        typescript@7.0.2 vite@8.3.5 eslint@10.13.0 react@19.3.1 react-dom@19.3.1 @playwright/test@1.64.1 \
+        typescript@7.0.2 vite@8.4.0 eslint@10.16.0 react@19.3.1 react-dom@19.3.1 @playwright/test@1.65.1 \
     && npm cache clean --force
 
-FROM ghcr.io/astral-sh/uv:0.13.5 AS uv
-FROM rclone/rclone:1.75.2 AS rclone
+FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
+FROM rclone/rclone:1.76.0 AS rclone
 
 # The official Python image includes pip, venv, headers, and runtime libraries.
-FROM python:3.15.1-slim-bookworm
+FROM python:3.15.2-slim-bookworm
 ARG JBOX_UID=1000
 ARG JBOX_GID=1000
 
@@ -66,8 +66,8 @@ RUN curl -fsSL --retry 3 https://developer.download.nvidia.com/compute/cuda/repo
     && echo 'e7f219eab6fe4819cdb5c15b98233dc3420302d9c00883219cd3d896857cf48d  /tmp/cuda-keyring.deb' | sha256sum -c - \
     && dpkg -i /tmp/cuda-keyring.deb \
     && apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cuda-compiler-13-3=13.3.1-1 cuda-nvcc-13-3=13.3.73-1 \
-    && printf '%s\n' '#!/bin/sh' 'exec /usr/local/cuda-13.3/bin/nvcc "$@"' > /usr/local/bin/nvcc \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cuda-compiler-13-5=13.5.0-1 cuda-nvcc-13-5=13.5.37-1 \
+    && printf '%s\n' '#!/bin/sh' 'exec /usr/local/cuda-13.5/bin/nvcc "$@"' > /usr/local/bin/nvcc \
     && chmod 0755 /usr/local/bin/nvcc \
     && rm -f /tmp/cuda-keyring.deb \
     && rm -rf /var/lib/apt/lists/*
@@ -113,8 +113,8 @@ RUN mkdir -p -m 0755 /etc/apt/keyrings \
     && rm -rf /var/lib/apt/lists/*
 # Pin Beads instead of executing a floating installer with source-build fallbacks.
 # Preserve upstream license and release notes alongside the verified binary.
-RUN curl -fsSL --retry 3 https://github.com/gastownhall/beads/releases/download/v1.3.2/beads_1.3.2_linux_amd64.tar.gz -o /tmp/beads.tar.gz \
-    && echo 'c6ea3281f6ff82628351b2d0967c9eb85862c8a0ec0ebc24e63e645c8b02462e  /tmp/beads.tar.gz' | sha256sum -c - \
+RUN curl -fsSL --retry 3 https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_linux_amd64.tar.gz -o /tmp/beads.tar.gz \
+    && echo '175c26904bde3ff9168d2282ff6b56f17b17f60c22fa5acb3dacc9fb3465303a  /tmp/beads.tar.gz' | sha256sum -c - \
     && mkdir -p /opt/beads \
     && tar -xzf /tmp/beads.tar.gz -C /opt/beads bd LICENSE README.md CHANGELOG.md \
     && ln -s /opt/beads/bd /usr/local/bin/bd \
@@ -123,8 +123,8 @@ RUN curl -fsSL --retry 3 https://github.com/gastownhall/beads/releases/download/
 
 # Official Linux x86_64 release, reviewed 2026-10-24. Keep the complete bundle
 # together so Quarto can discover its bundled Pandoc, Deno, and resources.
-RUN curl -fsSL --retry 3 https://github.com/quarto-dev/quarto-cli/releases/download/v1.10.19/quarto-1.10.19-linux-amd64.tar.gz -o /tmp/quarto.tar.gz \
-    && echo '8e38c2b2df6a6dbd369ea16e15acded6894545258d13a02f777f81ad18fd7973  /tmp/quarto.tar.gz' | sha256sum -c - \
+RUN curl -fsSL --retry 3 https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.tar.gz -o /tmp/quarto.tar.gz \
+    && echo '9d037baa3b38ffac7217edca1d2e53760b0fab4d5749220740a32056e03a1530  /tmp/quarto.tar.gz' | sha256sum -c - \
     && mkdir -p /opt/quarto \
     && tar -xzf /tmp/quarto.tar.gz -C /opt/quarto --strip-components=1 \
     && ln -s /opt/quarto/bin/quarto /usr/local/bin/quarto \

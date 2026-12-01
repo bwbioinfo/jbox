@@ -1,3 +1,33 @@
+# Default-tool review on 2026-12-01
+
+This review rechecked every non-ArtCraft pin in `templates/base.Dockerfile`
+against stable upstream releases. Rust, Node and Python stay on Debian
+Bookworm tags. No prerelease was selected, and npm stays on its 11 line
+even though npm 12 is published.
+
+| Tool | Previous default | Reviewed default | Official source |
+| --- | --- | --- | --- |
+| Rust image | 1.99.1-slim-bookworm | 1.100.1-slim-bookworm | [Docker Hub rust tags](https://hub.docker.com/_/rust) |
+| Node.js image | 26.12.1-bookworm-slim | 26.14.0-bookworm-slim | [Official release index](https://nodejs.org/dist/index.json), Node 27 is still alpha |
+| Python image | 3.15.1-slim-bookworm | 3.15.2-slim-bookworm | [Docker Hub python tags](https://hub.docker.com/_/python) |
+| uv / uvx | 0.13.5 | 0.13.10 | [Releases](https://github.com/astral-sh/uv/releases/tag/0.13.10), `ghcr.io` tag verified |
+| Rclone | 1.75.2 | 1.76.0 | [Releases](https://github.com/rclone/rclone/releases/tag/v1.76.0) |
+| npm / npx | 11.21.1 | 11.21.3 | Latest npm 11 release on the [registry](https://registry.npmjs.org/npm) (12.2.3 not adopted, major bump) |
+| pnpm / pnpx | 12.15.0 | 12.25.1 | [Registry](https://registry.npmjs.org/pnpm) |
+| Vite | 8.3.5 | 8.4.0 | npm registry `latest` |
+| ESLint | 10.13.0 | 10.16.0 | npm registry `latest` |
+| Playwright Test | 1.64.1 | 1.65.1 | npm registry `latest` |
+| TypeScript, React, React DOM | 7.0.2, 19.3.1, 19.3.1 | Retained | Already npm registry `latest` |
+| CUDA compiler / nvcc | 13.3 (13.3.1-1 / 13.3.73-1) | 13.5 (13.5.0-1 / 13.5.37-1) | NVIDIA Debian 12 repository `Packages` index, wrapper now targets `/usr/local/cuda-13.5` |
+| CUDA keyring | 1.1-1 | Retained 1.1-1 | SHA-256 `e7f219ea...7cf48d` matches the repository `Packages` index and a fresh download |
+| Beads | 1.3.2 | 1.3.4 | [Releases](https://github.com/gastownhall/beads/releases/tag/v1.3.4), SHA-256 `175c26904bde3ff9168d2282ff6b56f17b17f60c22fa5acb3dacc9fb3465303a` from upstream `checksums.txt` |
+| Quarto | 1.10.19 | 1.11.9 | [Releases](https://github.com/quarto-dev/quarto-cli/releases/tag/v1.11.9), SHA-256 `9d037baa3b38ffac7217edca1d2e53760b0fab4d5749220740a32056e03a1530` from upstream `quarto-1.11.9-checksums.txt` |
+
+The repository's own `rust-toolchain.toml` compiler pin is unchanged.
+Docker is unavailable in the guest, so image build and fresh Kata startup
+with these pins still need host-side acceptance. New defaults apply only
+after rebuilding Jbox and starting a fresh session.
+
 # Default-tool review on 2026-10-24
 
 This review covers the non-ArtCraft defaults in `templates/base.Dockerfile`.

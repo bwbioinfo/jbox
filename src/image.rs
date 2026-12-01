@@ -464,8 +464,8 @@ mod tests {
     #[test]
     fn base_image_installs_checksum_pinned_beads() {
         for expected in [
-            "https://github.com/gastownhall/beads/releases/download/v1.3.2/beads_1.3.2_linux_amd64.tar.gz",
-            "c6ea3281f6ff82628351b2d0967c9eb85862c8a0ec0ebc24e63e645c8b02462e  /tmp/beads.tar.gz",
+            "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_linux_amd64.tar.gz",
+            "175c26904bde3ff9168d2282ff6b56f17b17f60c22fa5acb3dacc9fb3465303a  /tmp/beads.tar.gz",
             "tar -xzf /tmp/beads.tar.gz -C /opt/beads bd LICENSE README.md CHANGELOG.md",
             "ln -s /opt/beads/bd /usr/local/bin/bd",
             "rm -f /tmp/beads.tar.gz",
@@ -980,10 +980,10 @@ mod tests {
     #[test]
     fn base_image_installs_pinned_development_toolchains() {
         for expected in [
-            "FROM rust:1.99.1-slim-bookworm AS rust",
+            "FROM rust:1.100.1-slim-bookworm AS rust",
             "rustup component add rustfmt clippy rust-analyzer",
-            "FROM node:26.12.1-bookworm-slim AS node",
-            "FROM python:3.15.1-slim-bookworm",
+            "FROM node:26.14.0-bookworm-slim AS node",
+            "FROM python:3.15.2-slim-bookworm",
             "build-essential",
             "cmake",
             "ninja-build",
@@ -1000,12 +1000,12 @@ mod tests {
     #[test]
     fn base_image_installs_package_managers_and_transfer_tools() {
         for expected in [
-            "FROM ghcr.io/astral-sh/uv:0.13.5 AS uv",
+            "FROM ghcr.io/astral-sh/uv:0.13.10 AS uv",
             "COPY --from=uv /uv /uvx /usr/local/bin/",
-            "npm install --global --prefix /usr/local npm@11.21.1 pnpm@12.15.0 --allow-scripts=pnpm --no-audit --no-fund",
+            "npm install --global --prefix /usr/local npm@11.21.3 pnpm@12.25.1 --allow-scripts=pnpm --no-audit --no-fund",
             "../lib/node_modules/pnpm/pnpm /usr/local/bin/pnpm",
             "../lib/node_modules/pnpm/pnpx /usr/local/bin/pnpx",
-            "FROM rclone/rclone:1.75.2 AS rclone",
+            "FROM rclone/rclone:1.76.0 AS rclone",
             "COPY --from=rclone /usr/local/bin/rclone /usr/local/bin/rclone",
             "        rsync \\",
             "        shellcheck \\",
@@ -1021,7 +1021,7 @@ mod tests {
         // Disabling these scripts leaves pnpm 12's native executable uninstalled.
         let pnpm_install = BASE_DOCKERFILE
             .lines()
-            .find(|line| line.contains("npm@11.21.1 pnpm@12.15.0"))
+            .find(|line| line.contains("npm@11.21.3 pnpm@12.25.1"))
             .unwrap();
         assert!(!pnpm_install.contains("--ignore-scripts"));
         assert!(!BASE_DOCKERFILE.contains("--dangerously-allow-all-scripts"));
@@ -1031,8 +1031,8 @@ mod tests {
     #[test]
     fn base_image_installs_and_smoke_tests_pinned_quarto() {
         for expected in [
-            "https://github.com/quarto-dev/quarto-cli/releases/download/v1.10.19/quarto-1.10.19-linux-amd64.tar.gz",
-            "8e38c2b2df6a6dbd369ea16e15acded6894545258d13a02f777f81ad18fd7973  /tmp/quarto.tar.gz",
+            "https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.tar.gz",
+            "9d037baa3b38ffac7217edca1d2e53760b0fab4d5749220740a32056e03a1530  /tmp/quarto.tar.gz",
             "sha256sum -c -",
             "tar -xzf /tmp/quarto.tar.gz -C /opt/quarto --strip-components=1",
             "ln -s /opt/quarto/bin/quarto /usr/local/bin/quarto",
@@ -1398,11 +1398,11 @@ mod tests {
     fn frontend_defaults_include_pinned_tools_and_shared_browsers() {
         for required in [
             "typescript@7.0.2",
-            "vite@8.3.5",
-            "eslint@10.13.0",
+            "vite@8.4.0",
+            "eslint@10.16.0",
             "react@19.3.1",
             "react-dom@19.3.1",
-            "@playwright/test@1.64.1",
+            "@playwright/test@1.65.1",
             "--ignore-scripts --no-audit --no-fund",
             "playwright install --with-deps chromium firefox webkit",
             "PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright",
@@ -1442,8 +1442,8 @@ mod tests {
         for required in [
             "cuda-keyring_1.1-1_all.deb",
             "e7f219eab6fe4819cdb5c15b98233dc3420302d9c00883219cd3d896857cf48d",
-            "cuda-compiler-13-3=13.3.1-1 cuda-nvcc-13-3=13.3.73-1",
-            "exec /usr/local/cuda-13.3/bin/nvcc",
+            "cuda-compiler-13-5=13.5.0-1 cuda-nvcc-13-5=13.5.37-1",
+            "exec /usr/local/cuda-13.5/bin/nvcc",
             "nvcc --version; work=$(mktemp -d)",
             "nvcc \"$work/smoke.cu\" -o \"$work/smoke\"",
             "nvcc -cudart shared \"$work/smoke.cu\" -o \"$work/shared\"",
