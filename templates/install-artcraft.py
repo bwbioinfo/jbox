@@ -29,6 +29,9 @@ MAX_EXTRACT_BYTES = 2 * 1024 * 1024 * 1024
 MAX_MEMBERS = 10_000
 CLI_TIMEOUT_SECONDS = 30
 PDFCRAFT_MODELS = ("text-detection.onnx", "text-recognition.onnx")
+# Since SolidCraft 0.53.0 its CLI is a launcher that executes the main
+# `solidcraft` binary beside it, so that executable is required headlessly.
+KEEP_MAIN_EXECUTABLE = ("solidcraft",)
 
 
 def validate_release(release):
@@ -68,7 +71,7 @@ def download(url, destination):
             output.write(chunk)
 
 
-def extract_cli(archive, destination, desktop):
+def extract_cli(archive, destination, desktop, keep_desktop=False):
     # Do not use extractall: older supported host Pythons lack extraction
     # filters. Official release archives need only regular files/directories.
     # Reject links and special files rather than recreating filesystem aliases.
@@ -83,7 +86,7 @@ def extract_cli(archive, destination, desktop):
         total += member.size
         if count > MAX_MEMBERS or member.size < 0 or total > MAX_EXTRACT_BYTES:
             raise ValueError("ArtCraft archive exceeds extraction limits")
-        if path == desktop:
+        if path == desktop and not keep_desktop:
             continue
         target = destination / path
         if member.isdir():
@@ -141,16 +144,22 @@ def install_release(release, prefix, bin_dir):
         if digest != release["sha256"]:
             raise ValueError(f"{app}: SHA-256 mismatch, refusing to extract")
         # Preserve relative resources, shared libraries, fonts and license notices.
-        # Omit the desktop executable, but do not relocate the headless CLI.
+        # Omit the desktop executable unless the CLI delegates to it, and do
+        # not relocate the headless CLI.
         desktop = PurePosixPath(release["binary"]).with_name(app)
 
         destination.mkdir()
         with tarfile.open(archive, "r:gz") as source:
-            extract_cli(source, destination, desktop)
+            extract_cli(source, destination, desktop, app in KEEP_MAIN_EXECUTABLE)
     binary = destination / release["binary"]
     if not binary.is_file() or binary.is_symlink():
         raise ValueError(f"{app}: archive does not contain the expected regular CLI binary")
     binary.chmod(0o755)
+    if app in KEEP_MAIN_EXECUTABLE:
+        engine = binary.with_name(app)
+        if not engine.is_file() or engine.is_symlink():
+            raise ValueError(f"{app}: archive does not contain the main executable its CLI needs")
+        engine.chmod(0o755)
     verify_cli(binary, app)
     link.symlink_to(binary)
     return binary

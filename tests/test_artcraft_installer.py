@@ -137,7 +137,7 @@ class ArtcraftInstallerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid ArtCraft application"):
             INSTALLER.validate_release(dict(self.release, app="othercraft"))
 
-    def test_solidcraft_install_keeps_deprecated_solvecraft_alias_and_licenses(self):
+    def test_solidcraft_install_keeps_engine_alias_and_licenses(self):
         self.select_app("solidcraft")
         self.release["version"] = "0.30.1"
         self.release["binary"] = "solidcraft-0.30.1-linux-x86_64/bin/solidcraft-cli"
@@ -146,12 +146,13 @@ class ArtcraftInstallerTests(unittest.TestCase):
         entries = {
             self.release["binary"]: b"#!/bin/sh\nexit 0\n",
             f"{top}/bin/solvecraft-cli": b"#!/bin/sh\nexit 0\n",
-            f"{top}/bin/solidcraft": b"desktop",
+            f"{top}/bin/solidcraft": b"engine",
             f"{top}/share/doc/solidcraft/LICENSE-MIT": b"license",
         }
         binary = self.install(self.archive(entries))
         self.assertTrue((binary.parent / "solvecraft-cli").is_file())
-        self.assertFalse((binary.parent / "solidcraft").exists())
+        # The SolidCraft CLI launches the main binary beside it since 0.53.0.
+        self.assertEqual((binary.parent / "solidcraft").read_bytes(), b"engine")
         self.assertTrue((self.prefix / "solidcraft" / top / "share/doc/solidcraft/LICENSE-MIT").is_file())
 
     def test_documented_versions_match_the_canonical_manifest(self):

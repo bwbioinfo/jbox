@@ -2,35 +2,36 @@
 
 The default x86_64 Debian guest includes all 16 ArtCraft command-line tools.
 The suite was reviewed against the official [ArtCraft apps](https://getartcraft.com/apps)
-and [storytold repositories](https://github.com/storytold) on 2026-11-02.
+and [storytold repositories](https://github.com/storytold) on 2026-12-01.
 GitHub release tags, not the website's occasionally older download labels, are
 the source of the pinned versions below.
 
 | Command | Version | Main workflows |
 | --- | --- | --- |
-| `photocraft-cli` | 0.19.0 | Raster images, layered documents, conversion and batch actions |
-| `vectorcraft-cli` | 0.20.0 | Vector illustration and SVG, PDF and raster export |
-| `filmcraft-cli` | 0.16.0 | Video timelines, media inspection, rendering and encoding |
-| `lightcraft-cli` | 0.17.0 | Photo libraries, RAW development and export |
-| `pdfcraft-cli` | 0.17.0 | PDF inspection, text, editing, rendering and OCR |
-| `effectcraft-cli` | 0.20.0 | Compositing, animation, effects and frame/video rendering |
-| `designcraft-cli` | 0.16.0 | Page layout, document scripting and publishing |
-| `figcraft-cli` | 0.14.0 | Interface design documents, conversion and frame export |
-| `wordcraft-cli` | 0.14.0 | Word-processing documents, conversion and rendering |
-| `soundcraft-cli` | 0.16.0 | Audio files, session editing and offline bounce |
-| `deckcraft-cli` | 0.14.1 | Slide decks, rendering and conversion |
-| `cadcraft-cli` | 0.16.0 | CAD drawings, inspection and interchange |
-| `gridcraft-cli` | 0.15.0 | Spreadsheets, formulas and workbook interchange |
-| `texturecraft-cli` | 0.2.0 | Texture projects, mesh inspection and headless texture commands |
-| `craft-anything-cli` | 0.3.0 | Artifact analysis, project tools and MCP server |
-| `solidcraft-cli` | 0.30.1 | Solid modelling and solving (community-maintained) |
+| `photocraft-cli` | 0.23.1 | Raster images, layered documents, conversion and batch actions |
+| `vectorcraft-cli` | 0.25.1 | Vector illustration and SVG, PDF and raster export |
+| `filmcraft-cli` | 0.21.0 | Video timelines, media inspection, rendering and encoding |
+| `lightcraft-cli` | 0.22.0 | Photo libraries, RAW development and export |
+| `pdfcraft-cli` | 0.23.1 | PDF inspection, text, editing, rendering and OCR |
+| `effectcraft-cli` | 0.26.0 | Compositing, animation, effects and frame/video rendering |
+| `designcraft-cli` | 0.22.0 | Page layout, document scripting and publishing |
+| `figcraft-cli` | 0.19.0 | Interface design documents, conversion and frame export |
+| `wordcraft-cli` | 0.19.1 | Word-processing documents, conversion and rendering |
+| `soundcraft-cli` | 0.21.0 | Audio files, session editing and offline bounce |
+| `deckcraft-cli` | 0.20.0 | Slide decks, rendering and conversion |
+| `cadcraft-cli` | 0.21.0 | CAD drawings, inspection and interchange |
+| `gridcraft-cli` | 0.20.0 | Spreadsheets, formulas and workbook interchange |
+| `texturecraft-cli` | 0.6.1 | Texture projects, mesh inspection and headless texture commands |
+| `craft-anything-cli` | 0.6.1 | Artifact analysis, project tools and MCP server |
+| `solidcraft-cli` | 0.53.0 | Solid modelling and solving (community-maintained) |
 
 ## Installation and dependencies
 
 `templates/artcraft-releases.json` pins every official Linux x86_64 release
 archive by version, URL and SHA-256. `templates/install-artcraft.py` verifies the
 checksum before safe extraction under `/opt/artcraft/<app>`. It preserves each
-release's relative resource and license layout, omits its desktop executable,
+release's relative resource and license layout, omits its desktop executable
+(except SolidCraft, whose CLI launches the main `solidcraft` binary beside it),
 and publishes only the CLI through a symlink in `/usr/local/bin`. PdfCraft's
 bundled models remain under its release's `share/pdfcraft/models`, relative to
 the real executable. Both model files must be nonempty, and startup checks
@@ -107,6 +108,28 @@ prefix, inspect dynamic-library dependencies, and exercise representative
 headless workflows, including PdfCraft OCR asset discovery. A complete Docker
 build additionally verifies installation against a clean Debian base.
 
+## Release refresh on 2026-12-01
+
+All 16 tools moved to the latest stable GitHub releases: PhotoCraft 0.19.0 to
+0.23.1, VectorCraft 0.20.0 to 0.25.1, FilmCraft 0.16.0 to 0.21.0, LightCraft
+0.17.0 to 0.22.0, PdfCraft 0.17.0 to 0.23.1, EffectCraft 0.20.0 to 0.26.0,
+DesignCraft 0.16.0 to 0.22.0, FigCraft 0.14.0 to 0.19.0, WordCraft 0.14.0 to
+0.19.1, SoundCraft 0.16.0 to 0.21.0, DeckCraft 0.14.1 to 0.20.0, CadCraft 0.16.0
+to 0.21.0, GridCraft 0.15.0 to 0.20.0, TextureCraft 0.2.0 to 0.6.1, Craft
+Anything 0.3.0 to 0.6.1 and SolidCraft 0.30.1 to 0.53.0. Each pinned archive was
+downloaded and its SHA-256 matched GitHub's release asset digest. Archive layouts
+and the `bin/<app>-cli` paths are unchanged.
+
+A real installation of all 16 into a disposable prefix passed the bounded
+startup checks. GridCraft evaluated `SUM(1,2,3)` as `6.0` and PdfCraft reported
+OCR available. SolidCraft 0.53.0 changed packaging: `solidcraft-cli` is now a
+launcher that execs the main `solidcraft` binary (about 400 MB, glibc,
+`libm` and `libgcc_s` only) beside it, and fails with "SolidCraft is not beside
+this program" otherwise. The installer therefore keeps that one main executable,
+marks it executable and requires it. The deprecated `solvecraft-cli` alias is no
+longer shipped. A clean Docker build and fresh Kata guest remain host-side
+acceptance steps.
+
 ## Release refresh on 2026-11-02
 
 All 13 existing tools moved to the latest stable releases, and TextureCraft 0.2.0,
@@ -123,7 +146,8 @@ SolidCraft is a community project in the official suite catalog, released by
 map: every app must come from `storytold`, except SolidCraft, which must come
 only from `tangency-labs`. Cross-owner URLs are rejected in both directions, and
 unknown applications are rejected. SolidCraft's archive also contains a
-deprecated `solvecraft-cli` alias, which is preserved with its bundled licenses.
+deprecated `solvecraft-cli` alias up to 0.30.1, which was preserved with its bundled
+licenses. Releases from 0.53.0 no longer ship it.
 
 ### Launcher and ArtCraft Studio
 
