@@ -198,7 +198,9 @@ while [ "$index" -lt "${JBOX_BEADS_WORKSPACE_COUNT:-0}" ]; do
                     cp .gitignore "$tracked_gitignore"
                 fi
                 next_phase init
-                bd init --sandbox --stealth --from-jsonl --prefix "$JBOX_ONE_BEADS_PREFIX" --non-interactive --skip-agents --skip-hooks
+                # An explicit empty remote selects local JSONL for this init
+                # without probing, cloning, or rewriting the configured remote.
+                bd init --sandbox --stealth --from-jsonl --remote= --prefix "$JBOX_ONE_BEADS_PREFIX" --non-interactive --skip-agents --skip-hooks
                 if [ -n "$tracked_gitignore" ]; then
                     cat "$tracked_gitignore" > .gitignore
                     rm -f "$tracked_gitignore"
@@ -485,7 +487,7 @@ mod tests {
     #[test]
     fn guest_hydrates_beads_exports_before_starting_jcode() {
         assert!(JBOX_ENTRYPOINT.contains("JBOX_BEADS_WORKSPACE_COUNT"));
-        assert!(JBOX_ENTRYPOINT.contains("bd init --sandbox --stealth --from-jsonl"));
+        assert!(JBOX_ENTRYPOINT.contains("bd init --sandbox --stealth --from-jsonl --remote="));
         assert!(JBOX_ENTRYPOINT.contains("git ls-files --error-unmatch .gitignore"));
         assert!(JBOX_ENTRYPOINT.contains("cat \"$tracked_gitignore\" > .gitignore"));
         assert!(JBOX_ENTRYPOINT.contains("BEADS_DOLT_SERVER_MODE=embedded"));
@@ -511,6 +513,7 @@ mod tests {
         assert!(JBOX_ENTRYPOINT.contains(".beads/embeddeddolt"));
         assert!(JBOX_ENTRYPOINT.contains("if [ -d .beads/embeddeddolt ]; then"));
         assert!(!JBOX_ENTRYPOINT.contains("--reinit-local"));
+        assert!(!JBOX_ENTRYPOINT.contains("--discard-remote"));
         assert!(
             JBOX_ENTRYPOINT
                 .find("bd init --sandbox --stealth --from-jsonl")

@@ -524,6 +524,11 @@ If a repository tracks server-mode Beads metadata for the host, jbox rewrites
 only the isolated guest worktree's copy to embedded mode before importing the
 portable JSONL. A stale server database is left intact, not mounted from the
 host or mistaken for an initialized embedded guest database.
+
+Fresh guest databases import the staged `issues.jsonl` without probing or
+cloning Beads remotes. Jbox leaves the Git upstream and configured Beads remote
+in place, even if the remote already has Dolt history.
+
 Run each of the following complete commands from a participating
 host repository. Jbox selects its only matching session or presents a picker:
 
